@@ -1,6 +1,6 @@
 import React from 'react';
 import { ServiceRecord, MetricSummary, Language } from '../types';
-import { formatNumber, formatNumberEn } from '../utils/dataHelper';
+import { getFormattedNumber } from '../utils/dataHelper';
 import {
   BrainCircuit,
   Zap,
@@ -20,7 +20,9 @@ interface InsightsPanelProps {
 
 export const InsightsPanel: React.FC<InsightsPanelProps> = ({ records, metrics, lang }) => {
   const isAr = lang === 'ar';
-  const fmt = isAr ? formatNumber : formatNumberEn;
+  const isFa = lang === 'fa';
+  const isEn = lang === 'en';
+  const fmt = (val: number) => getFormattedNumber(val, lang);
 
   // Find peak day by grand total
   let peakRecord: ServiceRecord | null = null;
@@ -58,10 +60,18 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({ records, metrics, 
           </div>
           <div>
             <h3 className="text-xl font-extrabold text-white">
-              {isAr ? 'التحليلات الذكية والتوصيات الميدانية' : 'Smart Operations Intelligence'}
+              {isFa
+                ? 'تحلیل‌های هوشمند و توصیه‌های میدانی'
+                : isEn
+                ? 'Smart Operations Intelligence'
+                : 'التحليلات الذكية والتوصيات الميدانية'}
             </h3>
             <p className="text-xs text-indigo-200">
-              {isAr ? 'تقييم كفاءة التوزيع وحساب مؤشرات الأداء الرئيسية' : 'Performance evaluation & logistics insights'}
+              {isFa
+                ? 'ارزیابی کارایی توزیع و محاسبه شاخص‌های کلیدی عملکرد'
+                : isEn
+                ? 'Performance evaluation & logistics insights'
+                : 'تقييم كفاءة التوزيع وحساب مؤشرات الأداء الرئيسية'}
             </p>
           </div>
         </div>
@@ -76,20 +86,22 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({ records, metrics, 
               <Flame className="w-5 h-5" />
             </span>
             <span className="text-xs font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/50 px-2.5 py-1 rounded-full">
-              {isAr ? 'أعلى يوم خدمة' : 'Peak Day'}
+              {isFa ? 'روز اوج خدمت' : isEn ? 'Peak Day' : 'أعلى يوم خدمة'}
             </span>
           </div>
           <h4 className="font-bold text-slate-900 dark:text-white text-base">
-            {isAr ? 'يوم الذروة الاستيعابية' : 'Maximum Demand Peak'}
+            {isFa ? 'روز بیشترین تقاضا' : isEn ? 'Maximum Demand Peak' : 'يوم الذروة الاستيعابية'}
           </h4>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            {isAr
-              ? `سجل يوم (${peakRecord?.safarDay || '12 صفر'}) أعلى معدل لتقديم الخدمات والمأكولات والماء.`
-              : `Day (${peakRecord?.safarDay || '12 Safar'}) reached peak beneficiary volume.`}
+            {isFa
+              ? `روز (${peakRecord?.safarDay || '۱۲ صفر'}) بالاترین آمار ارائه خدمات، غذا و آب را ثبت نمود.`
+              : isEn
+              ? `Day (${peakRecord?.safarDay || '12 Safar'}) reached peak beneficiary volume.`
+              : `سجل يوم (${peakRecord?.safarDay || '12 صفر'}) أعلى معدل لتقديم الخدمات والمأكولات والماء.`}
           </p>
           <div className="bg-amber-500/10 rounded-xl p-3 text-center border border-amber-500/20">
             <span className="text-xs text-amber-800 dark:text-amber-300 font-semibold block">
-              {isAr ? 'إجمالي مستفيدي يوم الذروة' : 'Peak Day Beneficiaries'}
+              {isFa ? 'مجموع بهره‌مندان روز اوج' : isEn ? 'Peak Day Beneficiaries' : 'إجمالي مستفيدي يوم الذروة'}
             </span>
             <span className="text-2xl font-black text-amber-600 dark:text-amber-400">
               {fmt(maxDayTotal)}
@@ -104,20 +116,22 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({ records, metrics, 
               <Zap className="w-5 h-5" />
             </span>
             <span className="text-xs font-bold text-blue-600 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 rounded-full">
-              {isAr ? 'معدل المياه/الوجبات' : 'Water/Meal Ratio'}
+              {isFa ? 'نسبت آب/غذا' : isEn ? 'Water/Meal Ratio' : 'معدل المياه/الوجبات'}
             </span>
           </div>
           <h4 className="font-bold text-slate-900 dark:text-white text-base">
-            {isAr ? 'كفاءة توزيع المياه' : 'Water Supply Efficiency'}
+            {isFa ? 'کارایی توزیع آب' : isEn ? 'Water Supply Efficiency' : 'كفاءة توزيع المياه'}
           </h4>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            {isAr
-              ? `يتم توزيع ما معدله ${waterPerPerson} قدح ماء مقابل كل وجبة طعام أو سكن.`
-              : `Average of ${waterPerPerson} water cups served per meal/housing beneficiary.`}
+            {isFa
+              ? `به ازای هر وعده غذایی یا اسکان، میانگین ${fmt(Number(waterPerPerson))} لیوان آب توزیع شده است.`
+              : isEn
+              ? `Average of ${waterPerPerson} water cups served per meal/housing beneficiary.`
+              : `يتم توزيع ما معدله ${waterPerPerson} قدح ماء مقابل كل وجبة طعام أو سكن.`}
           </p>
           <div className="bg-blue-500/10 rounded-xl p-3 text-center border border-blue-500/20">
             <span className="text-xs text-blue-800 dark:text-blue-300 font-semibold block">
-              {isAr ? 'إجمالي أقداح المياه الموزعة' : 'Total Cups Served'}
+              {isFa ? 'کل لیوان‌های آب توزیع‌شده' : isEn ? 'Total Cups Served' : 'إجمالي أقداح المياه الموزعة'}
             </span>
             <span className="text-2xl font-black text-blue-600 dark:text-blue-400">
               {fmt(metrics.totalWaterCups)}
@@ -132,22 +146,24 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({ records, metrics, 
               <PieChart className="w-5 h-5" />
             </span>
             <span className="text-xs font-bold text-purple-600 bg-purple-50 dark:bg-purple-950/50 px-2.5 py-1 rounded-full">
-              {isAr ? 'توازن صحي' : 'Sanitation Balance'}
+              {isFa ? 'توازن بهداشتی' : isEn ? 'Sanitation Balance' : 'توازن صحي'}
             </span>
           </div>
           <h4 className="font-bold text-slate-900 dark:text-white text-base">
-            {isAr ? 'مقارنة الخدمات الصحية' : 'Sanitation Demographics'}
+            {isFa ? 'مقایسه خدمات بهداشتی' : isEn ? 'Sanitation Demographics' : 'مقارنة الخدمات الصحية'}
           </h4>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            {isAr
-              ? `نسبة مستفيدي مجاميع الرجال (${menSanitPercent}%) مقابل النساء (${womenSanitPercent}%).`
-              : `Restroom beneficiaries: Men (${menSanitPercent}%) vs Women (${womenSanitPercent}%).`}
+            {isFa
+              ? `درصد بهره‌مندان سرویس‌های آقایان (${fmt(menSanitPercent)}٪) در برابر بانوان (${fmt(womenSanitPercent)}٪).`
+              : isEn
+              ? `Restroom beneficiaries: Men (${menSanitPercent}%) vs Women (${womenSanitPercent}%).`
+              : `نسبة مستفيدي مجاميع الرجال (${menSanitPercent}%) مقابل النساء (${womenSanitPercent}%).`}
           </p>
 
           <div className="space-y-1.5 pt-1">
             <div className="flex justify-between text-xs font-semibold">
-              <span className="text-purple-600">{isAr ? 'رجال' : 'Men'}: {menSanitPercent}%</span>
-              <span className="text-pink-600">{isAr ? 'نساء' : 'Women'}: {womenSanitPercent}%</span>
+              <span className="text-purple-600">{isFa ? 'آقایان' : isEn ? 'Men' : 'رجال'}: {fmt(menSanitPercent)}%</span>
+              <span className="text-pink-600">{isFa ? 'بانوان' : isEn ? 'Women' : 'نساء'}: {fmt(womenSanitPercent)}%</span>
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden flex">
               <div className="bg-purple-600 h-full" style={{ width: `${menSanitPercent}%` }} />
@@ -161,7 +177,13 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({ records, metrics, 
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
         <h4 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-          <span>{isAr ? 'التوصيات التشغيلية واللوجستية' : 'Logistical Action Plan Recommendations'}</span>
+          <span>
+            {isFa
+              ? 'توصیه‌های عملیاتی و پشتیبانی'
+              : isEn
+              ? 'Logistical Action Plan Recommendations'
+              : 'التوصيات التشغيلية واللوجستية'}
+          </span>
         </h4>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -169,12 +191,14 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({ records, metrics, 
             <span className="w-2 h-2 rounded-full bg-emerald-500 mt-2 shrink-0" />
             <div>
               <p className="font-bold text-xs text-slate-900 dark:text-white">
-                {isAr ? 'تعزيز مخزون الوجبات السريعة' : 'Buffer Supply for Meals'}
+                {isFa ? 'تقویت ذخیره وعده‌های غذایی' : isEn ? 'Buffer Supply for Meals' : 'تعزيز مخزون الوجبات السريعة'}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {isAr
-                  ? 'رفع جاهزية وجبة الغداء والعشاء بنسبة 25% في الأيام الممتدة بين 14 و 20 صفر.'
-                  : 'Increase lunch and dinner preparation buffers between Safar 14 and 20.'}
+                {isFa
+                  ? 'افزایش ۲۵ درصدی آمادگی وعده‌های ناهار و شام در روزهای ۱۴ تا ۲۰ صفر.'
+                  : isEn
+                  ? 'Increase lunch and dinner preparation buffers between Safar 14 and 20.'
+                  : 'رفع جاهزية وجبة الغداء والعشاء بنسبة 25% في الأيام الممتدة بين 14 و 20 صفر.'}
               </p>
             </div>
           </div>
@@ -183,12 +207,14 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({ records, metrics, 
             <span className="w-2 h-2 rounded-full bg-blue-500 mt-2 shrink-0" />
             <div>
               <p className="font-bold text-xs text-slate-900 dark:text-white">
-                {isAr ? 'التبريد ومحطات قدح الماء' : 'Water Chilling & Dispensers'}
+                {isFa ? 'ایستگاه‌های خنک‌کننده و توزیع آب' : isEn ? 'Water Chilling & Dispensers' : 'التبريد ومحطات قدح الماء'}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {isAr
-                  ? 'تأمين نقاط توزيع مياه إضافية بجانب المجمع الصحي والمبنى الرئيسي للطابق الثاني.'
-                  : 'Add extra water distribution points near the restroom complex and 2nd floor.'}
+                {isFa
+                  ? 'ایجاد ایستگاه‌های اضافی توزیع آب در کنار مجتمع بهداشتی و ورودی طبقه دوم.'
+                  : isEn
+                  ? 'Add extra water distribution points near the restroom complex and 2nd floor.'
+                  : 'تأمين نقاط توزيع مياه إضافية بجانب المجمع الصحي والمبنى الرئيسي للطابق الثاني.'}
               </p>
             </div>
           </div>

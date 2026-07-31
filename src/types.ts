@@ -36,4 +36,4 @@ export interface MetricSummary {
 
 export type ViewTab = 'dashboard' | 'insights' | 'reports';
 
-export type Language = 'ar' | 'en';
+export type Language = 'ar' | 'en' | 'fa';

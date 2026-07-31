@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { MetricSummary, Language } from '../types';
-import { formatNumber, formatNumberEn } from '../utils/dataHelper';
+import { getFormattedNumber } from '../utils/dataHelper';
 
 interface KPICardsProps {
   metrics: MetricSummary;
@@ -22,7 +22,10 @@ interface KPICardsProps {
 
 export const KPICards: React.FC<KPICardsProps> = ({ metrics, recordsCount, lang }) => {
   const isAr = lang === 'ar';
-  const fmt = isAr ? formatNumber : formatNumberEn;
+  const isFa = lang === 'fa';
+  const isEn = lang === 'en';
+
+  const fmt = (val: number) => getFormattedNumber(val, lang);
 
   const totalFoodMeals = metrics.totalFoodMeals;
   const foodShare = metrics.grandTotal ? Math.round((totalFoodMeals / metrics.grandTotal) * 100) : 0;
@@ -39,28 +42,46 @@ export const KPICards: React.FC<KPICardsProps> = ({ metrics, recordsCount, lang 
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/30 border border-emerald-400/40 rounded-full text-xs font-semibold text-emerald-200">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{isAr ? 'الإحصائيات الشاملة التراكمية' : 'Cumulative Operational Statistics'}</span>
+              <span>
+                {isFa
+                  ? 'آمار جامع و تجمیعی خدمات'
+                  : isEn
+                  ? 'Cumulative Operational Statistics'
+                  : 'الإحصائيات الشاملة التراكمية'}
+              </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              {isAr ? 'المجموع الكلي النهائي للمستفيدين' : 'Grand Total Beneficiaries'}
+              {isFa
+                ? 'مجموع کل بهره‌مندان'
+                : isEn
+                ? 'Grand Total Beneficiaries'
+                : 'المجموع الكلي النهائي للمستفيدين'}
             </h2>
             <p className="text-sm text-emerald-100/80 leading-relaxed">
-              {isAr
-                ? `مجموع الخدمات المقدمة عبر ${recordsCount} يوماً تشمل التغذية، الإيواء، الخدمات الصحية، المياه والإنترنت.`
-                : `Total operational services across ${recordsCount} active days including food, housing, sanitation, water, and internet.`}
+              {isFa
+                ? `مجموع خدمات ارائه شده طی ${fmt(recordsCount)} روز شامل تغذیه، اسکان، خدمات بهداشتی، آب و اینترنت.`
+                : isEn
+                ? `Total operational services across ${fmt(recordsCount)} active days including food, housing, sanitation, water, and internet.`
+                : `مجموع الخدمات المقدمة عبر ${fmt(recordsCount)} يوماً تشمل التغذية، الإيواء، الخدمات الصحية، المياه والإنترنت.`}
             </p>
           </div>
 
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 text-center md:text-end shrink-0 w-full md:w-auto">
             <span className="block text-xs uppercase font-medium text-emerald-200 tracking-wider">
-              {isAr ? 'إجمالي الخدمات المقدمة' : 'Grand Total Services'}
+              {isFa ? 'مجموع کل خدمات' : isEn ? 'Grand Total Services' : 'إجمالي الخدمات المقدمة'}
             </span>
             <div className="text-3xl sm:text-4xl font-black tracking-tight text-white mt-1">
               {fmt(metrics.grandTotal)}
             </div>
             <div className="mt-2 text-xs text-emerald-200 font-medium flex items-center justify-center md:justify-end gap-1">
               <TrendingUp className="w-3.5 h-3.5 text-emerald-300" />
-              <span>{isAr ? 'محدث تلقائياً حسب السجلات' : 'Live Syncing Record Dataset'}</span>
+              <span>
+                {isFa
+                  ? 'به‌روزرسانی خودکار بر اساس ثبت‌ها'
+                  : isEn
+                  ? 'Live Syncing Record Dataset'
+                  : 'محدث تلقائياً حسب السجلات'}
+              </span>
             </div>
           </div>
         </div>
@@ -75,26 +96,26 @@ export const KPICards: React.FC<KPICardsProps> = ({ metrics, recordsCount, lang 
               <Utensils className="w-5 h-5" />
             </div>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">
-              {foodShare}%
+              {fmt(foodShare)}%
             </span>
           </div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {isAr ? 'إجمالي الوجبات والضيافة' : 'Total Meals & Refreshments'}
+            {isFa ? 'مجموع وعده‌ها و پذیرایی' : isEn ? 'Total Meals & Refreshments' : 'إجمالي الوجبات والضيافة'}
           </p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">
             {fmt(metrics.totalFoodMeals)}
           </p>
           <div className="mt-3 text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5 border-t border-slate-100 dark:border-slate-800 pt-2">
             <div className="flex justify-between">
-              <span>{isAr ? 'فطور:' : 'Breakfast:'}</span>
+              <span>{isFa ? 'صبحانه:' : isEn ? 'Breakfast:' : 'فطور:'}</span>
               <span className="font-semibold">{fmt(metrics.totalBreakfast)}</span>
             </div>
             <div className="flex justify-between">
-              <span>{isAr ? 'غداء:' : 'Lunch:'}</span>
+              <span>{isFa ? 'ناهـار:' : isEn ? 'Lunch:' : 'غداء:'}</span>
               <span className="font-semibold">{fmt(metrics.totalLunch)}</span>
             </div>
             <div className="flex justify-between">
-              <span>{isAr ? 'عشاء:' : 'Dinner:'}</span>
+              <span>{isFa ? 'شـام:' : isEn ? 'Dinner:' : 'عشاء:'}</span>
               <span className="font-semibold">{fmt(metrics.totalDinner)}</span>
             </div>
           </div>
@@ -107,20 +128,20 @@ export const KPICards: React.FC<KPICardsProps> = ({ metrics, recordsCount, lang 
               <Droplet className="w-5 h-5" />
             </div>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300">
-              {waterShare}%
+              {fmt(waterShare)}%
             </span>
           </div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {isAr ? 'توزيع أقداح المياه' : 'Water Cups Distributed'}
+            {isFa ? 'توزیع لیوان آب' : isEn ? 'Water Cups Distributed' : 'توزيع أقداح المياه'}
           </p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">
             {fmt(metrics.totalWaterCups)}
           </p>
           <div className="mt-3 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
             <div className="flex justify-between">
-              <span>{isAr ? 'المتوسط اليومي:' : 'Daily Avg:'}</span>
+              <span>{isFa ? 'میانگین روزانه:' : isEn ? 'Daily Avg:' : 'المتوسط اليومي:'}</span>
               <span className="font-semibold">
-                {recordsCount ? fmt(Math.round(metrics.totalWaterCups / recordsCount)) : 0}
+                {recordsCount ? fmt(Math.round(metrics.totalWaterCups / recordsCount)) : fmt(0)}
               </span>
             </div>
           </div>
@@ -133,22 +154,22 @@ export const KPICards: React.FC<KPICardsProps> = ({ metrics, recordsCount, lang 
               <Bath className="w-5 h-5" />
             </div>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300">
-              {sanitShare}%
+              {fmt(sanitShare)}%
             </span>
           </div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {isAr ? 'المجاميع الصحية' : 'Sanitation Beneficiaries'}
+            {isFa ? 'سرویس‌های بهداشتی' : isEn ? 'Sanitation Beneficiaries' : 'المجاميع الصحية'}
           </p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">
             {fmt(metrics.totalSanitation)}
           </p>
           <div className="mt-3 text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5 border-t border-slate-100 dark:border-slate-800 pt-2">
             <div className="flex justify-between">
-              <span>{isAr ? 'رجال:' : 'Men:'}</span>
+              <span>{isFa ? 'آقایان:' : isEn ? 'Men:' : 'رجال:'}</span>
               <span className="font-semibold">{fmt(metrics.totalMenRestrooms)}</span>
             </div>
             <div className="flex justify-between">
-              <span>{isAr ? 'نساء:' : 'Women:'}</span>
+              <span>{isFa ? 'بانوان:' : isEn ? 'Women:' : 'نساء:'}</span>
               <span className="font-semibold">{fmt(metrics.totalWomenRestrooms)}</span>
             </div>
           </div>
@@ -161,22 +182,22 @@ export const KPICards: React.FC<KPICardsProps> = ({ metrics, recordsCount, lang 
               <Home className="w-5 h-5" />
             </div>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300">
-              {housingShare}%
+              {fmt(housingShare)}%
             </span>
           </div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {isAr ? 'خدمات السكن والإيواء' : 'Housing & Sleeping'}
+            {isFa ? 'خدمات اسکان و مأوا' : isEn ? 'Housing & Sleeping' : 'خدمات السكن والإيواء'}
           </p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">
             {fmt(metrics.totalHousing)}
           </p>
           <div className="mt-3 text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5 border-t border-slate-100 dark:border-slate-800 pt-2">
             <div className="flex justify-between">
-              <span>{isAr ? 'سكن رئيسي:' : 'Main Housing:'}</span>
+              <span>{isFa ? 'اسکان اصلی:' : isEn ? 'Main Housing:' : 'سكن رئيسي:'}</span>
               <span className="font-semibold">{fmt(metrics.totalHousing - metrics.totalSecondFloor)}</span>
             </div>
             <div className="flex justify-between">
-              <span>{isAr ? 'الطابق الثاني:' : '2nd Floor:'}</span>
+              <span>{isFa ? 'طبقه دوم:' : isEn ? '2nd Floor:' : 'الطابق الثاني:'}</span>
               <span className="font-semibold">{fmt(metrics.totalSecondFloor)}</span>
             </div>
           </div>
@@ -189,18 +210,18 @@ export const KPICards: React.FC<KPICardsProps> = ({ metrics, recordsCount, lang 
               <Building2 className="w-5 h-5" />
             </div>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300">
-              {isAr ? 'الأقسام' : 'Depts'}
+              {isFa ? 'بخش‌ها' : isEn ? 'Depts' : 'الأقسام'}
             </span>
           </div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {isAr ? 'مستفيدو الأقسام' : 'Department Visitors'}
+            {isFa ? 'مراجعه‌کنندگان بخش‌ها' : isEn ? 'Department Visitors' : 'مستفيدو الأقسام'}
           </p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">
             {fmt(metrics.totalDepartments)}
           </p>
           <div className="mt-3 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
             <div className="flex justify-between">
-              <span>{isAr ? 'إجمالي المقرات:' : 'Hub Total:'}</span>
+              <span>{isFa ? 'مجموع بخش‌ها:' : isEn ? 'Hub Total:' : 'إجمالي المقرات:'}</span>
               <span className="font-semibold">{fmt(metrics.totalDepartments)}</span>
             </div>
           </div>
@@ -213,18 +234,18 @@ export const KPICards: React.FC<KPICardsProps> = ({ metrics, recordsCount, lang 
               <Wifi className="w-5 h-5" />
             </div>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300">
-              {isAr ? 'انترينت' : 'WiFi'}
+              {isFa ? 'اینترنت' : isEn ? 'WiFi' : 'انترينت'}
             </span>
           </div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {isAr ? 'مستفيدو الإنترنت' : 'Internet Users'}
+            {isFa ? 'کاربران اینترنت' : isEn ? 'Internet Users' : 'مستفيدو الإنترنت'}
           </p>
           <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">
             {fmt(metrics.totalInternet)}
           </p>
           <div className="mt-3 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
             <div className="flex justify-between">
-              <span>{isAr ? 'الخدمة المجانية:' : 'Free Network:'}</span>
+              <span>{isFa ? 'شبکه رایگان:' : isEn ? 'Free Network:' : 'الخدمة المجانية:'}</span>
               <span className="font-semibold">{fmt(metrics.totalInternet)}</span>
             </div>
           </div>

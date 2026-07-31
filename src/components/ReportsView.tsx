@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ServiceRecord, MetricSummary, Language } from '../types';
-import { formatNumber, formatNumberEn } from '../utils/dataHelper';
+import { formatNumber, formatNumberEn, getFormattedNumber } from '../utils/dataHelper';
+import { Logo } from './Logo';
 import {
   Printer,
   ShieldCheck,
@@ -38,7 +39,9 @@ interface ReportsViewProps {
 
 export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang }) => {
   const isAr = lang === 'ar';
-  const fmt = isAr ? formatNumber : formatNumberEn;
+  const isFa = lang === 'fa';
+  const isEn = lang === 'en';
+  const fmt = (val: number) => getFormattedNumber(val, lang);
   const [copied, setCopied] = useState(false);
 
   // Calculate sector percentages
@@ -65,14 +68,24 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
   });
 
   const avgDaily = records.length > 0 ? Math.round(metrics.grandTotal / records.length) : 0;
-  const reportDate = new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
+  const reportDate = new Date().toLocaleDateString(isFa ? 'fa-IR' : isAr ? 'ar-EG' : 'en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   });
 
   const handleCopySummary = () => {
-    const summaryText = isAr
+    const summaryText = isFa
+      ? `📊 *گزارش مجتمع خدماتی سید الشهداء (ع) - آستان مقدس حسینی*\n` +
+        `🗓️ پوشش زمانی: ${fmt(records.length)} روز\n` +
+        `👥 مجموع خدمات و بهره‌مندان: ${fmt(metrics.grandTotal)}\n` +
+        `🥤 لیوان‌های آب: ${fmt(metrics.totalWaterCups)}\n` +
+        `🍲 وعده‌های غذایی: ${fmt(metrics.totalFoodMeals)}\n` +
+        `🏠 اسکان و مأوا: ${fmt(metrics.totalHousing)}\n` +
+        `🧼 بهداشتی: ${fmt(metrics.totalSanitation)}\n` +
+        `🏢 خدمت بخش‌ها: ${fmt(metrics.totalDepartments)}\n` +
+        `🔥 روز بیشترین ارائه خدمت: ${peakRecord?.safarDay || '—'} (${fmt(peakTotal)} خدمت)`
+      : isAr
       ? `📊 *تقرير مجمع سيد الشهداء (ع) الخدمي - العتبة الحسينية المقدسة*\n` +
         `🗓️ أيام التغطية: ${records.length} يوماً\n` +
         `👥 إجمالي المستفيدين والخدمات: ${fmt(metrics.grandTotal)}\n` +
@@ -115,13 +128,23 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
           </div>
           <div>
             <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <span>{isAr ? 'منظومة التقارير التنفيذية الحديثة' : 'Executive Reports Engine'}</span>
+              <span>
+                {isFa
+                  ? 'سامانه گزارش‌های اجرایی مدرن'
+                  : isAr
+                  ? 'منظومة التقارير التنفيذية الحديثة'
+                  : 'Executive Reports Engine'}
+              </span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800">
-                {isAr ? 'محدث آلياً' : 'Live Auto-Sync'}
+                {isFa ? 'همگام‌سازی زنده' : isAr ? 'محدث آلياً' : 'Live Auto-Sync'}
               </span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {isAr ? 'وثيقة رسمية موحدة جاهزة للطباعة والتصدير' : 'Official standardized report ready for printing & PDF export'}
+              {isFa
+                ? 'سند رسمی یکپارچه آماده چاپ و خروجی PDF'
+                : isAr
+                ? 'وثيقة رسمية موحدة جاهزة للطباعة والتصدير'
+                : 'Official standardized report ready for printing & PDF export'}
             </p>
           </div>
         </div>
@@ -132,7 +155,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
             className="flex items-center gap-2 px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition-all border border-slate-200 dark:border-slate-700"
           >
             {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-            <span>{copied ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ الملخص' : 'Copy Summary')}</span>
+            <span>{copied ? (isFa ? 'کپی شد' : isAr ? 'تم النسخ' : 'Copied') : (isFa ? 'کپی خلاصه' : isAr ? 'نسخ الملخص' : 'Copy Summary')}</span>
           </button>
 
           <button
@@ -140,7 +163,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
             className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
           >
             <Printer className="w-4 h-4" />
-            <span>{isAr ? 'طباعة التقرير (Print PDF)' : 'Print Official PDF'}</span>
+            <span>{isFa ? 'چاپ گزارش (Print PDF)' : isAr ? 'طباعة التقرير (Print PDF)' : 'Print Official PDF'}</span>
           </button>
         </div>
       </div>
@@ -148,17 +171,17 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
       {/* Main Document Body Card */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200/80 dark:border-slate-800 shadow-xl space-y-8 print-card">
         
-        {/* Formal Header & Administrative Title (No Logo) */}
+        {/* Formal Header & Administrative Title with Official Logo */}
         <div className="relative text-center space-y-4 pb-8 border-b-2 border-slate-200 dark:border-slate-800 bg-gradient-to-b from-emerald-500/5 via-teal-500/5 to-transparent rounded-2xl p-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
             <div className="flex items-center gap-1.5 font-mono">
               <Clock className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{isAr ? `تاريخ الإصدار: ${reportDate}` : `Issued: ${reportDate}`}</span>
+              <span>{isFa ? `تاریخ صدور: ${reportDate}` : isAr ? `تاريخ الإصدار: ${reportDate}` : `Issued: ${reportDate}`}</span>
             </div>
 
             <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
               <BadgeCheck className="w-4 h-4 text-emerald-600" />
-              <span className="font-bold">{isAr ? 'اعتماد رسمي موثق' : 'Official Certified Document'}</span>
+              <span className="font-bold">{isFa ? 'تأییدیه رسمی معتبر' : isAr ? 'اعتماد رسمي موثق' : 'Official Certified Document'}</span>
             </div>
 
             <div className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
@@ -166,15 +189,21 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
             </div>
           </div>
 
-          <div className="space-y-2 text-center dir-rtl pt-2">
+          <div className="flex justify-center pt-2">
+            <Logo size="lg" showSubtitle={false} lang={lang} />
+          </div>
+
+          <div className="space-y-1.5 text-center dir-rtl">
             <span className="text-xs sm:text-sm font-black text-emerald-700 dark:text-emerald-400 tracking-wide block uppercase">
-              الأمانة العامة للعتبة الحسينية المقدسة
+              {isFa ? 'دبیرخانه عمومی آستان مقدس حسینی' : 'الأمانة العامة للعتبة الحسينية المقدسة'}
             </span>
             <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-snug">
-              {isAr ? 'مجمع سيد الشهداء (عليه السلام) الخدمي' : 'Syed Al-Shuhada Service Complex'}
+              {isFa ? 'مجتمع خدماتی سید الشهداء (عليه السلام)' : isAr ? 'مجمع سيد الشهداء (عليه السلام) الخدمي' : 'Syed Al-Shuhada Service Complex'}
             </h1>
             <p className="text-sm sm:text-base font-bold text-slate-700 dark:text-slate-300 max-w-2xl mx-auto">
-              {isAr
+              {isFa
+                ? 'گزارش جامع آماری یکپارچه از دستاوردها و شاخص‌های خدمات میدانی'
+                : isAr
                 ? 'التقرير التكاملي الإحصائي الموحد لمخرجات ومؤشرات الخدمات الميدانية'
                 : 'Unified Statistical Operational Report for Field Services'}
             </p>
@@ -184,11 +213,23 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
           <div className="flex flex-wrap items-center justify-center gap-3 pt-3 text-xs font-bold">
             <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
               <Calendar className="w-4 h-4 text-emerald-600" />
-              <span>{isAr ? `مدة التغطية: ${records.length} يوماً متواصلاً` : `Duration: ${records.length} Operational Days`}</span>
+              <span>
+                {isFa
+                  ? `مدت پوشش: ${fmt(records.length)} روز متوالی`
+                  : isAr
+                  ? `مدة التغطية: ${records.length} يوماً متواصلاً`
+                  : `Duration: ${records.length} Operational Days`}
+              </span>
             </div>
             <div className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-emerald-600 text-white rounded-xl shadow-md shadow-emerald-600/20">
               <Award className="w-4 h-4" />
-              <span>{isAr ? `إجمالي الخدمات: ${fmt(metrics.grandTotal)} مستفيد` : `Grand Total: ${fmt(metrics.grandTotal)} Services`}</span>
+              <span>
+                {isFa
+                  ? `مجموع خدمات: ${fmt(metrics.grandTotal)} بهره‌مند`
+                  : isAr
+                  ? `إجمالي الخدمات: ${fmt(metrics.grandTotal)} مستفيد`
+                  : `Grand Total: ${fmt(metrics.grandTotal)} Services`}
+              </span>
             </div>
           </div>
         </div>
@@ -198,11 +239,17 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
-              {isAr ? 'الخلاصة التنفيذية للمؤشرات الميدانية' : 'Executive Operational Summary'}
+              {isFa
+                ? 'خلاصه اجرایی شاخص‌های میدانی'
+                : isAr
+                ? 'الخلاصة التنفيذية للمؤشرات الميدانية'
+                : 'Executive Operational Summary'}
             </h3>
           </div>
           <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-            {isAr
+            {isFa
+              ? `کادرهای میدانی مجتمع خدماتی سید الشهداء (علیه السلام) در این دوره به نتایج فوق‌العاده‌ای دست یافتند و مجموع بهره‌مندان و خدمات ارائه شده از مرز ${fmt(metrics.grandTotal)} خدمت گذشت. بخش توزیع آب بیشترین سهم را با ${fmt(waterPct)}٪ به خود اختصاص داد و پس از آن بخش غذا و پذیرایی با ${fmt(foodPct)}٪ قرار دارد.`
+              : isAr
               ? `حققت الكوادر الميدانية في مجمع سيد الشهداء (عليه السلام) الخدمي نتائج استثنائية خلال هذه الفترة، حيث تجاوز إجمالي المستفيدين والخدمات المقدمة حاجز ${fmt(metrics.grandTotal)} خدمة. وشكل قطاع توزيع المياه النسبية العظمى بواقع ${waterPct}%، متبوعاً بقطاع الوجبات والضيافة بنسبة ${foodPct}%، مع استقرار تام في خدمات الإيواء والمجاميع الصحية.`
               : `Operational teams achieved exceptional outcomes reaching ${fmt(metrics.grandTotal)} total service deliveries. Water cup distribution accounted for ${waterPct}% of total volume, followed by catering at ${foodPct}%, maintaining peak stability throughout.`}
           </p>
@@ -213,7 +260,13 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-black text-slate-600 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-emerald-600" />
-              <span>{isAr ? 'مؤشرات الأداء القياسية حسب القطاعات' : 'Sector Performance Metrics'}</span>
+              <span>
+                {isFa
+                  ? 'شاخص‌های عملکرد بر اساس بخش‌ها'
+                  : isAr
+                  ? 'مؤشرات الأداء القياسية حسب القطاعات'
+                  : 'Sector Performance Metrics'}
+              </span>
             </h4>
           </div>
 
@@ -225,12 +278,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
                   <Droplets className="w-4 h-4" />
                 </div>
                 <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/60 px-2 py-0.5 rounded-full">
-                  {waterPct}%
+                  {fmt(waterPct)}%
                 </span>
               </div>
               <div>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-                  {isAr ? 'أقداح المياه' : 'Water Cups'}
+                  {isFa ? 'لیوان‌های آب' : isAr ? 'أقداح المياه' : 'Water Cups'}
                 </span>
                 <span className="text-lg font-black text-blue-700 dark:text-blue-400 block font-mono">
                   {fmt(metrics.totalWaterCups)}
@@ -248,12 +301,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
                   <UtensilsCrossed className="w-4 h-4" />
                 </div>
                 <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/60 px-2 py-0.5 rounded-full">
-                  {foodPct}%
+                  {fmt(foodPct)}%
                 </span>
               </div>
               <div>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-                  {isAr ? 'وجبات الطعام' : 'Food Meals'}
+                  {isFa ? 'وعده‌های غذایی' : isAr ? 'وجبات الطعام' : 'Food Meals'}
                 </span>
                 <span className="text-lg font-black text-amber-700 dark:text-amber-400 block font-mono">
                   {fmt(metrics.totalFoodMeals)}
@@ -271,12 +324,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
                   <Bath className="w-4 h-4" />
                 </div>
                 <span className="text-[10px] font-bold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2 py-0.5 rounded-full">
-                  {sanitPct}%
+                  {fmt(sanitPct)}%
                 </span>
               </div>
               <div>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-                  {isAr ? 'المجاميع الصحية' : 'Sanitation'}
+                  {isFa ? 'مجموعه بهداشتی' : isAr ? 'المجاميع الصحية' : 'Sanitation'}
                 </span>
                 <span className="text-lg font-black text-purple-700 dark:text-purple-400 block font-mono">
                   {fmt(metrics.totalSanitation)}
@@ -294,12 +347,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
                   <Home className="w-4 h-4" />
                 </div>
                 <span className="text-[10px] font-bold text-teal-700 dark:text-teal-300 bg-teal-100 dark:bg-teal-900/60 px-2 py-0.5 rounded-full">
-                  {housingPct}%
+                  {fmt(housingPct)}%
                 </span>
               </div>
               <div>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-                  {isAr ? 'الإيواء والسكن' : 'Housing'}
+                  {isFa ? 'اسکان و مأوا' : isAr ? 'الإيواء والسكن' : 'Housing'}
                 </span>
                 <span className="text-lg font-black text-teal-700 dark:text-teal-400 block font-mono">
                   {fmt(metrics.totalHousing)}
@@ -317,12 +370,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
                   <Building2 className="w-4 h-4" />
                 </div>
                 <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900/60 px-2 py-0.5 rounded-full">
-                  {deptPct}%
+                  {fmt(deptPct)}%
                 </span>
               </div>
               <div>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-                  {isAr ? 'خدمة الأقسام' : 'Departments'}
+                  {isFa ? 'خدمت بخش‌ها' : isAr ? 'خدمة الأقسام' : 'Departments'}
                 </span>
                 <span className="text-lg font-black text-indigo-700 dark:text-indigo-400 block font-mono">
                   {fmt(metrics.totalDepartments)}
@@ -340,12 +393,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
                   <Wifi className="w-4 h-4" />
                 </div>
                 <span className="text-[10px] font-bold text-sky-700 dark:text-sky-300 bg-sky-100 dark:bg-sky-900/60 px-2 py-0.5 rounded-full">
-                  {netPct}%
+                  {fmt(netPct)}%
                 </span>
               </div>
               <div>
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-                  {isAr ? 'خدمات الإنترنت' : 'WiFi Services'}
+                  {isFa ? 'خدمات اینترنت' : isAr ? 'خدمات الإنترنت' : 'WiFi Services'}
                 </span>
                 <span className="text-lg font-black text-sky-700 dark:text-sky-400 block font-mono">
                   {fmt(metrics.totalInternet)}
@@ -365,37 +418,43 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <Utensils className="w-4 h-4 text-amber-600" />
-                <span>{isAr ? 'تفاصيل قطاع الوجبات والضيافة' : 'Catering & Hospitality Detailed Metrics'}</span>
+                <span>
+                  {isFa
+                    ? 'جزئیات بخش غذایی و پذیرایی'
+                    : isAr
+                    ? 'تفاصيل قطاع الوجبات والضيافة'
+                    : 'Catering & Hospitality Detailed Metrics'}
+                </span>
               </h4>
               <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400 font-mono">
-                {fmt(metrics.totalFoodMeals)} {isAr ? 'وجبة' : 'meals'}
+                {fmt(metrics.totalFoodMeals)} {isFa ? 'وعده' : isAr ? 'وجبة' : 'meals'}
               </span>
             </div>
 
             <div className="grid grid-cols-5 gap-2 text-center text-xs dir-rtl">
               <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                 <Coffee className="w-4 h-4 text-amber-600 mx-auto mb-1" />
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isAr ? 'فطور' : 'B-fast'}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isFa ? 'صبحانه' : isAr ? 'فطور' : 'B-fast'}</span>
                 <span className="font-extrabold text-slate-900 dark:text-white font-mono">{fmt(metrics.totalBreakfast)}</span>
               </div>
               <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                 <Utensils className="w-4 h-4 text-amber-600 mx-auto mb-1" />
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isAr ? 'غداء' : 'Lunch'}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isFa ? 'ناهار' : isAr ? 'غداء' : 'Lunch'}</span>
                 <span className="font-extrabold text-slate-900 dark:text-white font-mono">{fmt(metrics.totalLunch)}</span>
               </div>
               <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                 <UtensilsCrossed className="w-4 h-4 text-amber-600 mx-auto mb-1" />
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isAr ? 'عشاء' : 'Dinner'}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isFa ? 'شام' : isAr ? 'عشاء' : 'Dinner'}</span>
                 <span className="font-extrabold text-slate-900 dark:text-white font-mono">{fmt(metrics.totalDinner)}</span>
               </div>
               <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                 <Apple className="w-4 h-4 text-emerald-600 mx-auto mb-1" />
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isAr ? 'فواكه' : 'Fruits'}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isFa ? 'میوه' : isAr ? 'فواكه' : 'Fruits'}</span>
                 <span className="font-extrabold text-slate-900 dark:text-white font-mono">{fmt(metrics.totalFruits)}</span>
               </div>
               <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                 <span className="text-xs mx-auto block mb-1">🍦</span>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isAr ? 'آيس كريم' : 'Ice Cream'}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isFa ? 'بستنی' : isAr ? 'آيس كريم' : 'Ice Cream'}</span>
                 <span className="font-extrabold text-slate-900 dark:text-white font-mono">{fmt(metrics.totalIceCream)}</span>
               </div>
             </div>
@@ -406,32 +465,38 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <UserCheck className="w-4 h-4 text-purple-600" />
-                <span>{isAr ? 'تفاصيل السكن والمجاميع الصحية' : 'Sanitation & Accommodation Breakdown'}</span>
+                <span>
+                  {isFa
+                    ? 'جزئیات اسکان و مجموعه بهداشتی'
+                    : isAr
+                    ? 'تفاصيل السكن والمجاميع الصحية'
+                    : 'Sanitation & Accommodation Breakdown'}
+                </span>
               </h4>
               <span className="text-[11px] font-bold text-purple-700 dark:text-purple-400 font-mono">
-                {fmt(metrics.totalSanitation + metrics.totalHousing)} {isAr ? 'خدمة' : 'services'}
+                {fmt(metrics.totalSanitation + metrics.totalHousing)} {isFa ? 'خدمت' : isAr ? 'خدمة' : 'services'}
               </span>
             </div>
 
             <div className="grid grid-cols-4 gap-2 text-center text-xs dir-rtl">
               <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                 <UserCheck className="w-4 h-4 text-purple-600 mx-auto mb-1" />
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isAr ? 'صحيات الرجال' : 'Men Sanit.'}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isFa ? 'سرویس آقایان' : isAr ? 'صحيات الرجال' : 'Men Sanit.'}</span>
                 <span className="font-extrabold text-slate-900 dark:text-white font-mono">{fmt(metrics.totalMenRestrooms)}</span>
               </div>
               <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                 <UserCheck className="w-4 h-4 text-rose-500 mx-auto mb-1" />
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isAr ? 'صحيات النساء' : 'Women Sanit.'}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isFa ? 'سرویس بانوان' : isAr ? 'صحيات النساء' : 'Women Sanit.'}</span>
                 <span className="font-extrabold text-slate-900 dark:text-white font-mono">{fmt(metrics.totalWomenRestrooms)}</span>
               </div>
               <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                 <Home className="w-4 h-4 text-teal-600 mx-auto mb-1" />
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isAr ? 'السكن الأرضي' : 'Ground Floor'}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isFa ? 'اسکان همکف' : isAr ? 'السكن الأرضي' : 'Ground Floor'}</span>
                 <span className="font-extrabold text-slate-900 dark:text-white font-mono">{fmt(metrics.totalHousing - metrics.totalSecondFloor)}</span>
               </div>
               <div className="p-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                 <Layers className="w-4 h-4 text-teal-600 mx-auto mb-1" />
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isAr ? 'الطابق الثاني' : '2nd Floor'}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">{isFa ? 'طبقه دوم' : isAr ? 'الطابق الثاني' : '2nd Floor'}</span>
                 <span className="font-extrabold text-slate-900 dark:text-white font-mono">{fmt(metrics.totalSecondFloor)}</span>
               </div>
             </div>
@@ -444,14 +509,20 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
             <div className="space-y-1">
               <span className="text-xs text-emerald-800 dark:text-emerald-300 font-bold flex items-center gap-1.5">
                 <Flame className="w-4 h-4 text-amber-500" />
-                <span>{isAr ? 'ذروة التقديم التشغيلي (أعلى يوم خدمة)' : 'Peak Operational Day'}</span>
+                <span>
+                  {isFa
+                    ? 'اوج خدمات عملیاتی (روز بیشترین خدمت)'
+                    : isAr
+                    ? 'ذروة التقديم التشغيلي (أعلى يوم خدمة)'
+                    : 'Peak Operational Day'}
+                </span>
               </span>
               <p className="text-xl font-black text-slate-900 dark:text-white font-mono">
                 {peakRecord?.safarDay || '—'}
               </p>
             </div>
             <div className="text-left font-mono">
-              <span className="text-xs text-slate-500 dark:text-slate-400 block">{isAr ? 'إجمالي خدمات الذروة' : 'Peak Day Total'}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 block">{isFa ? 'مجموع خدمات روز اوج' : isAr ? 'إجمالي خدمات الذروة' : 'Peak Day Total'}</span>
               <span className="text-lg font-black text-emerald-700 dark:text-emerald-400">
                 {fmt(peakTotal)}
               </span>
@@ -462,16 +533,22 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
             <div className="space-y-1">
               <span className="text-xs text-slate-700 dark:text-slate-300 font-bold flex items-center gap-1.5">
                 <Zap className="w-4 h-4 text-teal-600" />
-                <span>{isAr ? 'المعدل والوسيط اليومي' : 'Daily Average Beneficiaries'}</span>
+                <span>
+                  {isFa
+                    ? 'میانگین و حد وسط روزانه'
+                    : isAr
+                    ? 'المعدل والوسيط اليومي'
+                    : 'Daily Average Beneficiaries'}
+                </span>
               </span>
               <p className="text-xl font-black text-slate-900 dark:text-white font-mono">
                 {fmt(avgDaily)}
               </p>
             </div>
             <div className="text-left font-mono">
-              <span className="text-xs text-slate-500 dark:text-slate-400 block">{isAr ? 'خدمة / يوم' : 'services / day'}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 block">{isFa ? 'خدمت / روز' : isAr ? 'خدمة / يوم' : 'services / day'}</span>
               <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block">
-                {isAr ? 'تأدية متوازنة' : 'Stable Flow'}
+                {isFa ? 'روند پایدار' : isAr ? 'تأدية متوازنة' : 'Stable Flow'}
               </span>
             </div>
           </div>
@@ -482,7 +559,13 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
           <div className="flex items-center justify-between dir-rtl">
             <h4 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-2">
               <FileText className="w-4 h-4 text-emerald-600" />
-              <span>{isAr ? 'السجل الرقمي التفصيلي اليومي الشامل' : 'Comprehensive Daily Operational Master Log'}</span>
+              <span>
+                {isFa
+                  ? 'دفتر دیجیتال تفکیکی و جامع روزانه'
+                  : isAr
+                  ? 'السجل الرقمي التفصيلي اليومي الشامل'
+                  : 'Comprehensive Daily Operational Master Log'}
+              </span>
             </h4>
           </div>
 
@@ -493,49 +576,49 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
                   <th className="p-3 text-right">
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 text-emerald-600" />
-                      {isAr ? 'اليوم (صفر)' : 'Day'}
+                      {isFa ? 'روز (صفر)' : isAr ? 'اليوم (صفر)' : 'Day'}
                     </span>
                   </th>
                   <th className="p-3 text-center">
                     <span className="inline-flex items-center gap-1">
                       <Building2 className="w-3.5 h-3.5 text-indigo-600" />
-                      {isAr ? 'الأقسام' : 'Depts'}
+                      {isFa ? 'بخش‌ها' : isAr ? 'الأقسام' : 'Depts'}
                     </span>
                   </th>
                   <th className="p-3 text-center">
                     <span className="inline-flex items-center gap-1">
                       <Droplets className="w-3.5 h-3.5 text-blue-600" />
-                      {isAr ? 'الماء' : 'Water'}
+                      {isFa ? 'آب' : isAr ? 'الماء' : 'Water'}
                     </span>
                   </th>
                   <th className="p-3 text-center">
                     <span className="inline-flex items-center gap-1">
                       <Utensils className="w-3.5 h-3.5 text-amber-600" />
-                      {isAr ? 'الوجبات' : 'Meals'}
+                      {isFa ? 'غذا' : isAr ? 'الوجبات' : 'Meals'}
                     </span>
                   </th>
                   <th className="p-3 text-center">
                     <span className="inline-flex items-center gap-1">
                       <Bath className="w-3.5 h-3.5 text-purple-600" />
-                      {isAr ? 'الصحيات' : 'Sanitation'}
+                      {isFa ? 'بهداشتی' : isAr ? 'الصحيات' : 'Sanitation'}
                     </span>
                   </th>
                   <th className="p-3 text-center">
                     <span className="inline-flex items-center gap-1">
                       <Home className="w-3.5 h-3.5 text-teal-600" />
-                      {isAr ? 'السكن' : 'Housing'}
+                      {isFa ? 'اسکان' : isAr ? 'السكن' : 'Housing'}
                     </span>
                   </th>
                   <th className="p-3 text-center">
                     <span className="inline-flex items-center gap-1">
                       <Wifi className="w-3.5 h-3.5 text-sky-600" />
-                      {isAr ? 'الإنترنت' : 'WiFi'}
+                      {isFa ? 'اینترنت' : isAr ? 'الإنترنت' : 'WiFi'}
                     </span>
                   </th>
                   <th className="p-3 text-center font-black text-emerald-700 dark:text-emerald-400">
                     <span className="inline-flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      {isAr ? 'إجمالي اليوم' : 'Daily Total'}
+                      {isFa ? 'مجموع روز' : isAr ? 'إجمالي اليوم' : 'Daily Total'}
                     </span>
                   </th>
                 </tr>
@@ -580,7 +663,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
               </tbody>
               <tfoot className="bg-slate-100 dark:bg-slate-800 font-black border-t-2 border-slate-300 dark:border-slate-700 text-center font-mono">
                 <tr>
-                  <td className="p-3.5 text-right font-sans">{isAr ? 'الإجمالي الكلي النهائي' : 'Grand Totals'}</td>
+                  <td className="p-3.5 text-right font-sans">{isFa ? 'مجموع کل نهایی' : isAr ? 'الإجمالي الكلي النهائي' : 'Grand Totals'}</td>
                   <td className="p-3.5">{fmt(metrics.totalDepartments)}</td>
                   <td className="p-3.5">{fmt(metrics.totalWaterCups)}</td>
                   <td className="p-3.5">{fmt(metrics.totalFoodMeals)}</td>
@@ -605,30 +688,30 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
               </div>
               <div className="dir-rtl text-right">
                 <h5 className="font-bold text-xs text-slate-900 dark:text-white">
-                  {isAr ? 'التوثيق والاعتماد الإلكتروني المباشر' : 'Digital Authentication & Official Stamp'}
+                  {isFa ? 'اعتباربخشی و مهر الکترونیکی مستمر' : isAr ? 'التوثيق والاعتماد الإلكتروني المباشر' : 'Digital Authentication & Official Stamp'}
                 </h5>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {isAr ? 'تم استخراج وتدقيق هذا التقرير تلقائياً عبر منظومة إدارة التحليلات الميدانية' : 'Auto-generated and verified by Field Services Analytics System'}
+                  {isFa ? 'این گزارش به صورت خودکار از طریق سامانه تحلیل و مدیریت خدمات میدانی استخراج گردیده است' : isAr ? 'تم استخراج وتدقيق هذا التقرير تلقائياً عبر منظومة إدارة التحليلات الميدانية' : 'Auto-generated and verified by Field Services Analytics System'}
                 </p>
               </div>
             </div>
 
             <div className="text-right dir-rtl text-[11px] font-mono text-slate-600 dark:text-slate-400">
               <p>DOC-ID: HQ-SAFAR-2026-FINAL</p>
-              <p>{isAr ? `تاريخ الطباعة: ${reportDate}` : `Printed: ${reportDate}`}</p>
+              <p>{isFa ? `تاریخ چاپ: ${reportDate}` : isAr ? `تاريخ الطباعة: ${reportDate}` : `Printed: ${reportDate}`}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 pt-4 text-xs font-semibold text-slate-800 dark:text-slate-200">
             <div className="text-right dir-rtl space-y-10">
-              <p className="font-bold">{isAr ? 'توقيع مسؤول مجمع سيد الشهداء (ع) الخدمي:' : 'Complex Operations Manager Signature:'}</p>
+              <p className="font-bold">{isFa ? 'امضای مدیر مجتمع سید الشهداء (ع) الخدمی:' : isAr ? 'توقيع مسؤول مجمع سيد الشهداء (ع) الخدمي:' : 'Complex Operations Manager Signature:'}</p>
               <div className="border-b-2 border-slate-400 border-dashed w-56" />
-              <p className="text-[10px] text-slate-400">{isAr ? 'الاسم والتوقيع الرسمي' : 'Name & Official Signature'}</p>
+              <p className="text-[10px] text-slate-400">{isFa ? 'نام و امضای رسمی' : isAr ? 'الاسم والتوقيع الرسمي' : 'Name & Official Signature'}</p>
             </div>
             <div className="text-right dir-rtl space-y-10">
-              <p className="font-bold">{isAr ? 'اعتماد وحدة الإحصاء والمتابعة:' : 'Statistics & Operations Unit Approval:'}</p>
+              <p className="font-bold">{isFa ? 'تأییدیه واحد آمار و پیگیری:' : isAr ? 'اعتماد وحدة الإحصاء والمتابعة:' : 'Statistics & Operations Unit Approval:'}</p>
               <div className="border-b-2 border-slate-400 border-dashed w-56" />
-              <p className="text-[10px] text-slate-400">{isAr ? 'الختم والتاريخ' : 'Official Stamp & Date'}</p>
+              <p className="text-[10px] text-slate-400">{isFa ? 'مهر رسمی و تاریخ' : isAr ? 'الختم والتاريخ' : 'Official Stamp & Date'}</p>
             </div>
           </div>
         </div>

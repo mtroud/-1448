@@ -1,4 +1,4 @@
-import { ServiceRecord, MetricSummary } from '../types';
+import { ServiceRecord, MetricSummary, Language } from '../types';
 
 export function calculateMetrics(records: ServiceRecord[]): MetricSummary {
   return records.reduce<MetricSummary>(
@@ -69,6 +69,17 @@ export function formatNumber(num: number): string {
 export function formatNumberEn(num: number): string {
   if (isNaN(num)) return '0';
   return new Intl.NumberFormat('en-US').format(num);
+}
+
+export function formatNumberFa(num: number): string {
+  if (isNaN(num)) return '0';
+  return new Intl.NumberFormat('fa-IR').format(num);
+}
+
+export function getFormattedNumber(num: number, lang: Language): string {
+  if (lang === 'fa') return formatNumberFa(num);
+  if (lang === 'en') return formatNumberEn(num);
+  return formatNumber(num);
 }
 
 // Convert dataset to CSV string matching the Arabic column headers format

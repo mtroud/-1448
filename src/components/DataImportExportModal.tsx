@@ -19,6 +19,7 @@ export const DataImportExportModal: React.FC<DataImportExportModalProps> = ({
   lang,
 }) => {
   const isAr = lang === 'ar';
+  const isFa = lang === 'fa';
   const [pasteText, setPasteText] = useState('');
   const [copied, setCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -63,10 +64,22 @@ export const DataImportExportModal: React.FC<DataImportExportModalProps> = ({
             onImportRecords(parsed);
             onClose();
           } else {
-            setErrorMsg(isAr ? 'تعذر قراءة ملف CSV، يرجى التأكد من التنسيق' : 'Invalid CSV structure');
+            setErrorMsg(
+              isFa
+                ? 'فایل CSV خوانده نشد، لطفاً فرمت را بررسی کنید'
+                : isAr
+                ? 'تعذر قراءة ملف CSV، يرجى التأكد من التنسيق'
+                : 'Invalid CSV structure'
+            );
           }
         } catch (err) {
-          setErrorMsg(isAr ? 'حدث خطأ أثناء تحليل الملف' : 'Error parsing file');
+          setErrorMsg(
+            isFa
+              ? 'خطا در خواندن فایل'
+              : isAr
+              ? 'حدث خطأ أثناء تحليل الملف'
+              : 'Error parsing file'
+          );
         }
       }
     };
@@ -81,10 +94,22 @@ export const DataImportExportModal: React.FC<DataImportExportModalProps> = ({
         onImportRecords(parsed);
         onClose();
       } else {
-        setErrorMsg(isAr ? 'لم يتم العثور على أسطر صالحة' : 'No valid lines parsed');
+        setErrorMsg(
+          isFa
+            ? 'هیچ سطر معتبری یافت نشد'
+            : isAr
+            ? 'لم يتم العثور على أسطر صالحة'
+            : 'No valid lines parsed'
+        );
       }
     } catch (err) {
-      setErrorMsg(isAr ? 'تأكد من تنسيق النص المدخل' : 'Parse error');
+      setErrorMsg(
+        isFa
+          ? 'از صحت فرمت متن وارد شده مطمئن شوید'
+          : isAr
+          ? 'تأكد من تنسيق النص المدخل'
+          : 'Parse error'
+      );
     }
   };
 
@@ -95,7 +120,11 @@ export const DataImportExportModal: React.FC<DataImportExportModalProps> = ({
           <div className="flex items-center gap-2">
             <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             <h3 className="font-bold text-base text-slate-900 dark:text-white">
-              {isAr ? 'إدارة وتصدير ملفات البيانات (CSV / JSON)' : 'Import & Export Data Files'}
+              {isFa
+                ? 'مدیریت و خروجی فایل‌های داده (CSV / JSON)'
+                : isAr
+                ? 'إدارة وتصدير ملفات البيانات (CSV / JSON)'
+                : 'Import & Export Data Files'}
             </h3>
           </div>
           <button
@@ -116,7 +145,11 @@ export const DataImportExportModal: React.FC<DataImportExportModalProps> = ({
         {/* Section 1: Export Buttons */}
         <div className="space-y-2">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-            {isAr ? 'تنزيل السجلات الحالية:' : 'Download Current Dataset:'}
+            {isFa
+              ? 'دانلود رکوردهای فعلی:'
+              : isAr
+              ? 'تنزيل السجلات الحالية:'
+              : 'Download Current Dataset:'}
           </label>
           <div className="grid grid-cols-2 gap-3">
             <button
@@ -124,14 +157,14 @@ export const DataImportExportModal: React.FC<DataImportExportModalProps> = ({
               className="flex items-center justify-center gap-2 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors"
             >
               <Download className="w-4 h-4" />
-              <span>{isAr ? 'تنزيل CSV (ملف إكسل)' : 'Download CSV'}</span>
+              <span>{isFa ? 'دانلود CSV (فایل اکسل)' : isAr ? 'تنزيل CSV (ملف إكسل)' : 'Download CSV'}</span>
             </button>
             <button
               onClick={handleDownloadJSON}
               className="flex items-center justify-center gap-2 py-2.5 px-3 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors"
             >
               <FileText className="w-4 h-4" />
-              <span>{isAr ? 'تنزيل JSON' : 'Download JSON'}</span>
+              <span>{isFa ? 'دانلود JSON' : isAr ? 'تنزيل JSON' : 'Download JSON'}</span>
             </button>
           </div>
         </div>
@@ -139,12 +172,16 @@ export const DataImportExportModal: React.FC<DataImportExportModalProps> = ({
         {/* Section 2: Upload CSV File */}
         <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-            {isAr ? 'رفع ملف CSV من جهازك:' : 'Upload CSV file from computer:'}
+            {isFa
+              ? 'آپلود فایل CSV از سیستم:'
+              : isAr
+              ? 'رفع ملف CSV من جهازك:'
+              : 'Upload CSV file from computer:'}
           </label>
           <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-xl cursor-pointer bg-slate-50 dark:bg-slate-800/40 transition-colors">
             <Upload className="w-6 h-6 text-emerald-600 dark:text-emerald-400 mb-1" />
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-              {isAr ? 'اضغط لاختيار ملف CSV' : 'Click to select CSV file'}
+              {isFa ? 'برای انتخاب فایل CSV کلیک کنید' : isAr ? 'اضغط لاختيار ملف CSV' : 'Click to select CSV file'}
             </span>
             <input type="file" accept=".csv" onChange={handleFileUpload} className="hidden" />
           </label>
@@ -153,13 +190,23 @@ export const DataImportExportModal: React.FC<DataImportExportModalProps> = ({
         {/* Section 3: Paste CSV text directly */}
         <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-            {isAr ? 'أو لصق محتوى CSV مباشرة هنا:' : 'Or paste raw CSV text:'}
+            {isFa
+              ? 'یا جای‌گذاری مستقیم متن CSV در اینجا:'
+              : isAr
+              ? 'أو لصق محتوى CSV مباشرة هنا:'
+              : 'Or paste raw CSV text:'}
           </label>
           <textarea
             rows={3}
             value={pasteText}
             onChange={(e) => setPasteText(e.target.value)}
-            placeholder={isAr ? 'صفر,الاقسام,قدح ماء,غداء,عشاء...' : 'Raw CSV text...'}
+            placeholder={
+              isFa
+                ? 'صفر,بخش‌ها,لیوان آب,ناهار,شام...'
+                : isAr
+                ? 'صفر,الاقسام,قدح ماء,غداء,عشاء...'
+                : 'Raw CSV text...'
+            }
             className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700 rounded-xl font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
           <button
@@ -167,7 +214,7 @@ export const DataImportExportModal: React.FC<DataImportExportModalProps> = ({
             disabled={!pasteText.trim()}
             className="w-full py-2 bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 text-white font-semibold text-xs rounded-xl transition-colors"
           >
-            {isAr ? 'استيراد البيانات الملصقة' : 'Import Pasted Data'}
+            {isFa ? 'وارد کردن داده‌های جای‌گذاری شده' : isAr ? 'استيراد البيانات الملصقة' : 'Import Pasted Data'}
           </button>
         </div>
       </div>

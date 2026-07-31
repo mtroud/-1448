@@ -10,6 +10,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { ViewTab, Language } from '../types';
+import { Logo } from './Logo';
 
 interface HeaderProps {
   activeTab: ViewTab;
@@ -31,24 +32,40 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenImportExport,
 }) => {
   const isAr = lang === 'ar';
+  const isFa = lang === 'fa';
+  const isEn = lang === 'en';
+
+  const languages: { code: Language; name: string; flag: string }[] = [
+    { code: 'ar', name: 'العربية', flag: '🇸🇦' },
+    { code: 'en', name: 'English', flag: '🇬🇧' },
+    { code: 'fa', name: 'فارسی', flag: '🇮🇷' },
+  ];
+
+  const getDashboardLabel = () => {
+    if (isFa) return 'داشبورد تحلیل‌ها';
+    if (isEn) return 'Dashboard';
+    return 'لوحة التحليلات';
+  };
+
+  const getInsightsLabel = () => {
+    if (isFa) return 'تحلیل‌های هوشمند';
+    if (isEn) return 'Insights';
+    return 'تحليلات ذكية';
+  };
+
+  const getReportsLabel = () => {
+    if (isFa) return 'گزارش رسمی';
+    if (isEn) return 'Official Report';
+    return 'التقرير الرسمي';
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-200 no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
-          {/* Branding without Logo */}
-          <div className="flex items-center gap-3 shrink-0 dir-rtl">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white flex items-center justify-center font-black text-lg shadow-md shadow-emerald-600/20">
-              🕋
-            </div>
-            <div>
-              <span className="text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 leading-tight block">
-                {isAr ? 'الأمانة العامة للعتبة الحسينية المقدسة' : 'Holy Shrine of Imam Hussain (AS)'}
-              </span>
-              <h1 className="font-black text-xs sm:text-base text-slate-900 dark:text-white tracking-tight leading-tight">
-                {isAr ? 'مجمع سيد الشهداء (عليه السلام) الخدمي' : 'Syed Al-Shuhada Service Complex'}
-              </h1>
-            </div>
+          {/* Official Branding with Logo */}
+          <div className="flex items-center gap-3 shrink-0">
+            <Logo size="md" showSubtitle={true} lang={lang} />
           </div>
 
           {/* Navigation Tabs */}
@@ -62,7 +79,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             >
               <LayoutDashboard className="w-4 h-4" />
-              {isAr ? 'لوحة التحليلات' : 'Dashboard'}
+              {getDashboardLabel()}
             </button>
 
             <button
@@ -74,7 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             >
               <BrainCircuit className="w-4 h-4" />
-              {isAr ? 'تحليلات ذكية' : 'Insights'}
+              {getInsightsLabel()}
             </button>
 
             <button
@@ -86,7 +103,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             >
               <FileSpreadsheet className="w-4 h-4" />
-              {isAr ? 'التقرير الرسمي' : 'Official Report'}
+              {getReportsLabel()}
             </button>
           </nav>
 
@@ -95,36 +112,46 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onOpenImportExport}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg transition-colors border border-slate-200 dark:border-slate-700"
-              title={isAr ? 'استيراد وتصدير CSV' : 'Import / Export CSV'}
+              title={isFa ? 'ورودی و خروجی CSV' : isEn ? 'Import / Export CSV' : 'استيراد وتصدير CSV'}
             >
               <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span className="hidden sm:inline">{isAr ? 'ملف CSV' : 'CSV File'}</span>
+              <span className="hidden sm:inline">
+                {isFa ? 'فایل CSV' : isEn ? 'CSV File' : 'ملف CSV'}
+              </span>
             </button>
 
             {/* Print button */}
             <button
               onClick={() => window.print()}
               className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
-              title={isAr ? 'طباعة التقرير' : 'Print Report'}
+              title={isFa ? 'چاپ گزارش' : isEn ? 'Print Report' : 'طباعة التقرير'}
             >
               <Printer className="w-4 h-4" />
             </button>
 
-            {/* Language switch */}
-            <button
-              onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors border border-slate-200 dark:border-slate-700"
-              title="تغيير اللغة / Switch Language"
-            >
-              <Globe className="w-3.5 h-3.5 text-teal-600" />
-              <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
-            </button>
+            {/* 3-Language Selector Pills */}
+            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              {languages.map((item) => (
+                <button
+                  key={item.code}
+                  onClick={() => setLang(item.code)}
+                  className={`px-2 py-1 rounded-md transition-all ${
+                    lang === item.code
+                      ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                  title={item.name}
+                >
+                  <span className="text-[11px]">{item.name}</span>
+                </button>
+              ))}
+            </div>
 
             {/* Theme switcher */}
             <button
               onClick={() => setIsDarkMode(!isDarkMode)}
               className="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
-              title={isAr ? 'تغيير المظهر' : 'Toggle Theme'}
+              title={isFa ? 'تغییر حالت شب/روز' : isEn ? 'Toggle Theme' : 'تغيير المظهر'}
             >
               {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
             </button>
@@ -140,7 +167,7 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             <LayoutDashboard className="w-4 h-4" />
-            <span>{isAr ? 'الرئيسية' : 'Dashboard'}</span>
+            <span>{isFa ? 'اصلی' : isAr ? 'الرئيسية' : 'Dashboard'}</span>
           </button>
           <button
             onClick={() => setActiveTab('insights')}
@@ -149,7 +176,7 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             <BrainCircuit className="w-4 h-4" />
-            <span>{isAr ? 'تحليلات' : 'Insights'}</span>
+            <span>{isFa ? 'تحلیل‌ها' : isAr ? 'تحليلات' : 'Insights'}</span>
           </button>
           <button
             onClick={() => setActiveTab('reports')}
@@ -158,7 +185,7 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             <FileSpreadsheet className="w-4 h-4" />
-            <span>{isAr ? 'تقرير' : 'Report'}</span>
+            <span>{isFa ? 'گزارش' : isAr ? 'تقرير' : 'Report'}</span>
           </button>
         </div>
       </div>
