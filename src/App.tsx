@@ -7,6 +7,7 @@ import { ReportsView } from './components/ReportsView';
 import { DataImportExportModal } from './components/DataImportExportModal';
 import { initialServiceRecords } from './data/initialData';
 import { calculateMetrics } from './utils/dataHelper';
+import { fetchGoogleSheetData, DEFAULT_GOOGLE_SHEET_URL } from './utils/googleSheets';
 import { ServiceRecord, ViewTab, Language } from './types';
 
 export default function App() {
@@ -28,8 +29,30 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ViewTab>('dashboard');
   const [lang, setLang] = useState<Language>('ar');
   const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
-
   const [isImportExportOpen, setIsImportExportOpen] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  // Automatically fetch fresh live data from default Google Sheet on app mount
+  useEffect(() => {
+    let isMounted = true;
+    setIsSyncing(true);
+    fetchGoogleSheetData(DEFAULT_GOOGLE_SHEET_URL)
+      .then((newRecords) => {
+        if (isMounted && newRecords.length > 0) {
+          setRecords(newRecords);
+        }
+      })
+      .catch((err) => {
+        console.warn('Auto sync Google Sheets on launch warning:', err);
+      })
+      .finally(() => {
+        if (isMounted) setIsSyncing(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Save records to localStorage
   useEffect(() => {
