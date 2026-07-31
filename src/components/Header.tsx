@@ -10,7 +10,6 @@ import {
   Moon,
 } from 'lucide-react';
 import { ViewTab, Language } from '../types';
-import { Logo } from './Logo';
 
 interface HeaderProps {
   activeTab: ViewTab;
@@ -37,9 +36,19 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-200 no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
-          {/* Logo & Branding */}
-          <div className="flex items-center gap-3 shrink-0">
-            <Logo size="md" showSubtitle={true} />
+          {/* Branding without Logo */}
+          <div className="flex items-center gap-3 shrink-0 dir-rtl">
+            <div className="w-10 h-10 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white flex items-center justify-center font-black text-lg shadow-md shadow-emerald-600/20">
+              🕋
+            </div>
+            <div>
+              <span className="text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 leading-tight block">
+                {isAr ? 'الأمانة العامة للعتبة الحسينية المقدسة' : 'Holy Shrine of Imam Hussain (AS)'}
+              </span>
+              <h1 className="font-black text-xs sm:text-base text-slate-900 dark:text-white tracking-tight leading-tight">
+                {isAr ? 'مجمع سيد الشهداء (عليه السلام) الخدمي' : 'Syed Al-Shuhada Service Complex'}
+              </h1>
+            </div>
           </div>
 
           {/* Navigation Tabs */}
