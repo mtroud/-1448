@@ -1,17 +1,13 @@
 import React from 'react';
 import {
   LayoutDashboard,
-  TableProperties,
   BrainCircuit,
   FileSpreadsheet,
-  Download,
   Upload,
   Printer,
   Globe,
   Sun,
   Moon,
-  Rocket,
-  PlusCircle,
 } from 'lucide-react';
 import { ViewTab, Language } from '../types';
 
@@ -23,11 +19,6 @@ interface HeaderProps {
   isDarkMode: boolean;
   setIsDarkMode: (dark: boolean) => void;
   onOpenImportExport: () => void;
-  onOpenDeployModal: () => void;
-  onOpenGoogleSheetsModal: () => void;
-  onAddNewRow: () => void;
-  isExecutiveMode: boolean;
-  isGoogleSheetsConnected: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -38,11 +29,6 @@ export const Header: React.FC<HeaderProps> = ({
   isDarkMode,
   setIsDarkMode,
   onOpenImportExport,
-  onOpenDeployModal,
-  onOpenGoogleSheetsModal,
-  onAddNewRow,
-  isExecutiveMode,
-  isGoogleSheetsConnected,
 }) => {
   const isAr = lang === 'ar';
 
@@ -56,16 +42,9 @@ export const Header: React.FC<HeaderProps> = ({
               📊
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white tracking-tight leading-none">
-                  {isAr ? 'منظومة تحليلات الخدمات الميدانية' : 'Field Services Analytics'}
-                </h1>
-                {isExecutiveMode && (
-                  <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold rounded-full">
-                    {isAr ? 'تقرير ومخرجات فقط' : 'Results Only'}
-                  </span>
-                )}
-              </div>
+              <h1 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white tracking-tight leading-none">
+                {isAr ? 'منظومة تحليلات الخدمات الميدانية' : 'Field Services Analytics'}
+              </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
                 {isAr ? 'متابعة وإدارة المستفيدين والمواكب' : 'Pilgrimage & Service Complex Operational Hub'}
               </p>
@@ -85,20 +64,6 @@ export const Header: React.FC<HeaderProps> = ({
               <LayoutDashboard className="w-4 h-4" />
               {isAr ? 'لوحة التحليلات' : 'Dashboard'}
             </button>
-
-            {!isExecutiveMode && (
-              <button
-                onClick={() => setActiveTab('table')}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
-                  activeTab === 'table'
-                    ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50'
-                }`}
-              >
-                <TableProperties className="w-4 h-4" />
-                {isAr ? 'إدخال وتعديل البيانات' : 'Data Entry'}
-              </button>
-            )}
 
             <button
               onClick={() => setActiveTab('insights')}
@@ -127,39 +92,6 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Action Tools */}
           <div className="flex items-center gap-2">
-            {/* Google Sheets Sync Button */}
-            <button
-              onClick={onOpenGoogleSheetsModal}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all shadow-xs border ${
-                isGoogleSheetsConnected
-                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
-                  : 'bg-emerald-600 text-white hover:bg-emerald-700 border-transparent'
-              }`}
-              title={isAr ? 'إدخال البيانات عبر جوجل شيت' : 'Connect Google Sheets'}
-            >
-              <span className="text-sm">🟢</span>
-              <span className="hidden sm:inline">
-                {isGoogleSheetsConnected
-                  ? isAr
-                    ? 'متصل بجوجل شيت'
-                    : 'Google Sheets Connected'
-                  : isAr
-                  ? 'ربط جوجل شيت'
-                  : 'Google Sheets'}
-              </span>
-            </button>
-
-            {!isExecutiveMode && (
-              <button
-                onClick={onAddNewRow}
-                className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs rounded-lg transition-colors shadow-xs"
-                title={isAr ? 'إضافة سجل جديد' : 'Add New Record'}
-              >
-                <PlusCircle className="w-3.5 h-3.5" />
-                <span>{isAr ? 'إضافة يوم' : 'Add Record'}</span>
-              </button>
-            )}
-
             <button
               onClick={onOpenImportExport}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg transition-colors border border-slate-200 dark:border-slate-700"
@@ -167,15 +99,6 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Upload className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span className="hidden sm:inline">{isAr ? 'ملف CSV' : 'CSV File'}</span>
-            </button>
-
-            <button
-              onClick={onOpenDeployModal}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-teal-500 to-emerald-600 text-white text-xs font-semibold rounded-lg shadow-xs hover:opacity-95 transition-all"
-              title={isAr ? 'كيفية النشر على Vercel أو Netlify' : 'Deploy to Vercel/Netlify'}
-            >
-              <Rocket className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isAr ? 'رفع الموقع' : 'Deploy'}</span>
             </button>
 
             {/* Print button */}
@@ -219,17 +142,6 @@ export const Header: React.FC<HeaderProps> = ({
             <LayoutDashboard className="w-4 h-4" />
             <span>{isAr ? 'الرئيسية' : 'Dashboard'}</span>
           </button>
-          {!isExecutiveMode && (
-            <button
-              onClick={() => setActiveTab('table')}
-              className={`flex flex-col items-center gap-1 px-3 py-1 text-xs font-medium rounded-lg ${
-                activeTab === 'table' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500'
-              }`}
-            >
-              <TableProperties className="w-4 h-4" />
-              <span>{isAr ? 'إدخال البيانات' : 'Data Entry'}</span>
-            </button>
-          )}
           <button
             onClick={() => setActiveTab('insights')}
             className={`flex flex-col items-center gap-1 px-3 py-1 text-xs font-medium rounded-lg ${

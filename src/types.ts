@@ -34,6 +34,6 @@ export interface MetricSummary {
   grandTotal: number;
 }
 
-export type ViewTab = 'dashboard' | 'table' | 'insights' | 'reports';
+export type ViewTab = 'dashboard' | 'insights' | 'reports';
 
 export type Language = 'ar' | 'en';
