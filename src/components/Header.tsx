@@ -10,6 +10,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { ViewTab, Language } from '../types';
+import { Logo } from './Logo';
 
 interface HeaderProps {
   activeTab: ViewTab;
@@ -38,17 +39,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center justify-between h-16 gap-4">
           {/* Logo & Branding */}
           <div className="flex items-center gap-3 shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 font-bold text-lg">
-              📊
-            </div>
-            <div>
-              <h1 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white tracking-tight leading-none">
-                {isAr ? 'منظومة تحليلات الخدمات الميدانية' : 'Field Services Analytics'}
-              </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                {isAr ? 'متابعة وإدارة المستفيدين والمواكب' : 'Pilgrimage & Service Complex Operational Hub'}
-              </p>
-            </div>
+            <Logo size="md" showSubtitle={true} />
           </div>
 
           {/* Navigation Tabs */}

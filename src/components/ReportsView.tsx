@@ -1,6 +1,7 @@
 import React from 'react';
 import { ServiceRecord, MetricSummary, Language } from '../types';
 import { formatNumber, formatNumberEn } from '../utils/dataHelper';
+import { Logo } from './Logo';
 import {
   Printer,
   ShieldCheck,
@@ -97,27 +98,32 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ records, metrics, lang
         </div>
 
         {/* Official Letterhead & Seals */}
-        <div className="relative text-center space-y-3 py-6 border-b border-slate-200 dark:border-slate-800 bg-linear-to-b from-emerald-500/5 to-transparent rounded-2xl p-4">
-          <div className="flex items-center justify-between px-4 no-print sm:flex">
+        <div className="relative text-center space-y-4 py-6 border-b border-slate-200 dark:border-slate-800 bg-linear-to-b from-emerald-500/5 to-transparent rounded-2xl p-4">
+          <div className="flex items-center justify-between px-4 sm:flex">
             <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
               <Clock className="w-3.5 h-3.5 text-emerald-600" />
               <span>{reportDate}</span>
             </div>
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-600 text-white font-extrabold text-2xl shadow-lg shadow-emerald-600/20">
-              🕋
+            
+            <div className="mx-auto sm:mx-0 flex justify-center">
+              <Logo size="lg" showSubtitle={false} />
             </div>
+
             <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
               <BadgeCheck className="w-4 h-4" />
               <span>{isAr ? 'اعتماد رسمي' : 'Verified Official'}</span>
             </div>
           </div>
 
-          <div className="space-y-1">
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              {isAr ? 'تقرير إحصائيات ومخرجات الخدمات الميدانية' : 'Field Operations Final Analytics Report'}
+          <div className="space-y-1 text-center">
+            <span className="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400 block">
+              الأمانة العامة للعتبة الحسينية المقدسة
+            </span>
+            <h2 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              {isAr ? 'مجمع سيد الشهداء (عليه السلام) الخدمي' : 'Syed Al-Shuhada Service Complex'}
             </h2>
-            <p className="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-              {isAr ? 'المجمع الخدمي المركزي — موسم زيارة أربعينية الإمام الحسين (ع)' : 'Central Service Complex — Arbaeen Operational Season'}
+            <p className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+              {isAr ? 'التقرير التكاملي الموحد مخرجات وإحصائيات الخدمات الميدانية' : 'Comprehensive Field Operations & Pilgrimage Analytics Report'}
             </p>
           </div>
 

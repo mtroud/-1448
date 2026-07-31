@@ -117,7 +117,7 @@ export const InsightsPanel: React.FC<InsightsPanelProps> = ({ records, metrics, 
           </p>
           <div className="bg-blue-500/10 rounded-xl p-3 text-center border border-blue-500/20">
             <span className="text-xs text-blue-800 dark:text-blue-300 font-semibold block">
-              {isAr ? 'إجمالي أقدام المياه الموزعة' : 'Total Cups Served'}
+              {isAr ? 'إجمالي أقداح المياه الموزعة' : 'Total Cups Served'}
             </span>
             <span className="text-2xl font-black text-blue-600 dark:text-blue-400">
               {fmt(metrics.totalWaterCups)}
